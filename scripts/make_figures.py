@@ -206,50 +206,54 @@ def fig_context_matrix():
 
 
 def fig_kb_pipeline():
-    fig, ax = plt.subplots(figsize=(11, 3.4), dpi=150)
+    # 图按 A4 成品宽度（14.5 cm）设计：figsize 6.4 in，字号 8–10 pt，
+    # 避免旧版 11 in 图缩到 0.5 倍后图内文字只剩 4–5 pt 不可读。
+    fig, ax = plt.subplots(figsize=(6.4, 2.2), dpi=300)
     ax.axis("off")
 
-    stages = [
-        # 第三轮审查 3G 🟡-4："350 篇文档"无法溯源 → 改为实测口径
-        # （sources 条目 276：pubmed 241 / litfl 27 / ecgpedia 8）
-        ("① 采集\nCrawling", "PubMed E-utilities\nECGpedia + LITFL\n276 条来源引用", C_BLUE),
-        ("② 分级\nGrading", "A 权威指南\nB 同行评审\nC 教育资源", C_ORANGE),
-        ("③ 提炼\nDistillation", "LLM JSON schema\n定义/特征/鉴别/处理\n防幻觉约束+重试", C_GREEN),
-        ("④ 编译\nCompiling", "master + 27 类\n每条结论带\n[来源,等级] 引用", C_RED),
-        ("⑤ 检索锚定\nRetrieval", "总论 + 阳性详情 +\n全 27 类目录注入\n（--use-kb 分支）", "#7B5EA7"),
-    ]
-
-    n = len(stages)
-    w, h = 0.165, 0.52
-    for i, (title, detail, color) in enumerate(stages):
-        x = 0.02 + i * (w + 0.035)
-        box = FancyBboxPatch((x, 0.28), w, h, boxstyle="round,pad=0.012",
-                             linewidth=1.4, edgecolor=color, facecolor=color,
-                             alpha=0.92)
-        ax.add_patch(box)
-        ax.text(x + w / 2, 0.30 + h + 0.03, title, ha="center", va="bottom",
-                fontsize=11, fontweight="bold", color=color)
-        ax.text(x + w / 2, 0.30 + h / 2, detail, ha="center", va="center",
-                fontsize=8.3, color="white")
-        if i < n - 1:
-            ax.add_patch(FancyArrowPatch((x + w + 0.004, 0.30 + h / 2),
-                                         (x + w + 0.032, 0.30 + h / 2),
-                                         arrowstyle="-|>", mutation_scale=16,
-                                         color=C_GRAY, lw=1.8))
-
-    # 5H 审查（🟡-6）：KB 规模从 classes.json 实时读取（旧版硬编码
-    # "每类 6-13 来源、12-49 条特征"与编译产物不符——实测 1-13 来源、2-48 特征）
+    # 规模与等级分布从编译产物实时读取（旧版硬编码「276 条来源引用」已与产物不符）
     try:
         with open("data/knowledge/kb/classes.json", encoding="utf-8") as _f:
             _kb = json.load(_f)["classes"]
+        _srcs = [s for v in _kb.values() for s in v.get("sources", [])]
+        _n_src = len(_srcs)
+        _n_doc = len({s.get("url") for s in _srcs})
+        _g = {k: sum(1 for s in _srcs if s.get("grade") == k) for k in ("A", "B", "C")}
         _ns = [v.get("n_sources", 0) for v in _kb.values()]
         _nc = [len(v.get("ecg_criteria", [])) for v in _kb.values()]
-        _scale = f"每类 {min(_ns)}-{max(_ns)} 来源、{min(_nc)}-{max(_nc)} 条 ECG 诊断特征"
+        _scale = (f"27 类 · {_n_src} 条来源引用 · {_n_doc} 份去重文档 · "
+                  f"判据 {min(_nc)}–{max(_nc)} 条/类 · 等级 A {_g['A']}/B {_g['B']}/C {_g['C']}")
     except Exception:
-        _scale = "27 类全覆盖（来源数见 classes.json）"
-    ax.text(0.02, 0.16, f"规模：27 类全覆盖（{_scale}）· "
-            "检索工具 query_medical_knowledge · 全部结论可追溯原始 URL",
-            fontsize=9, color=C_GRAY)
+        _scale = "27 类全覆盖（规模见 classes.json）"
+
+    stages = [
+        ("① 采集\nCrawling", "PubMed\nECGpedia\nLITFL", C_BLUE),
+        ("② 分级\nGrading", "A/B/C\n三级证据", C_ORANGE),
+        ("③ 提炼\nDistillation", "LLM 结构化\n定义·判据·鉴别", C_GREEN),
+        ("④ 编译\nCompiling", "master + 27 类\n[来源, 等级]", C_RED),
+        ("⑤ 检索锚定\nRetrieval", "总论 + 阳性\n+ 全类目录", "#7B5EA7"),
+    ]
+
+    n = len(stages)
+    w, h = 0.165, 0.50
+    for i, (title, detail, color) in enumerate(stages):
+        x = 0.02 + i * (w + 0.035)
+        box = FancyBboxPatch((x, 0.26), w, h, boxstyle="round,pad=0.012",
+                             linewidth=1.4, edgecolor=color, facecolor=color,
+                             alpha=0.92)
+        ax.add_patch(box)
+        ax.text(x + w / 2, 0.28 + h + 0.02, title, ha="center", va="bottom",
+                fontsize=8.5, fontweight="bold", color=color)
+        ax.text(x + w / 2, 0.28 + h / 2, detail, ha="center", va="center",
+                fontsize=7.4, color="white")
+        if i < n - 1:
+            ax.add_patch(FancyArrowPatch((x + w + 0.004, 0.28 + h / 2),
+                                         (x + w + 0.032, 0.28 + h / 2),
+                                         arrowstyle="-|>", mutation_scale=16,
+                                         color=C_GRAY, lw=1.8))
+    ax.text(0.02, 0.10, f"规模：{_scale}", fontsize=7.0, color=C_GRAY)
+    ax.text(0.02, 0.02, "全部结论可追溯来源与等级 · 检索工具 query_medical_knowledge",
+            fontsize=7.0, color=C_GRAY)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     plt.tight_layout()
@@ -264,4 +268,3 @@ if __name__ == "__main__":
     fig_context_matrix()
     fig_kb_pipeline()
     print("全部完成 →", FIG_DIR)
-
