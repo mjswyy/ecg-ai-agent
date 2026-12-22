@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>面向心电图分析的情境感知与自主交互学习 AI Agent · 结题答辩</title>
+<style>
+:root{
+  --navy:#12233f; --ink:#182234; --muted:#5a6b80; --line:#dbe3ee; --soft:#f4f7fb;
+  --accent:#1d5c8f; --teal:#0f766e; --amber:#a8550b; --red:#b42318;
+  --w:1280px; --h:720px;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#0b1220;color:var(--ink);
+  font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif;}
+#viewport{position:fixed;inset:0;display:grid;place-items:center}
+#stage{width:var(--w);height:var(--h);position:relative;transform-origin:center center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.slide{position:absolute;inset:0;background:#fff;display:none;flex-direction:column;overflow:hidden}
+.slide.active{display:flex}
+.slide::after{content:"";position:absolute;top:0;left:0;width:100%;height:6px;background:linear-gradient(90deg,var(--accent),var(--teal))}
+
+/* ---------- 版式 ---------- */
+.inner{padding:40px 64px 0;display:flex;flex-direction:column;flex:1;min-height:0}
+.eyebrow{font-size:17px;letter-spacing:.06em;color:var(--accent);font-weight:700;margin-bottom:6px}
+.eyebrow.light{color:#8fb8dd}
+h2.title{font-size:40px;line-height:1.2;margin:0 0 8px;font-weight:800;color:var(--navy);letter-spacing:.01em}
+.rule{width:56px;height:4px;background:var(--teal);border-radius:2px;margin:10px 0 22px}
+.lead{font-size:24px;line-height:1.55;color:#334155;margin:0 0 18px}
+.lead strong{color:var(--navy)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card .k{width:40px;height:40px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;
+  font-weight:800;font-size:18px;margin-bottom:10px}
+ul.bullets{margin:0;padding:0;list-style:none}
+ul.bullets li{position:relative;padding-left:26px;font-size:23px;line-height:1.55;color:#2b3a4e;margin:0 0 14px}
+ul.bullets li::before{content:"";position:absolute;left:2px;top:12px;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+ul.bullets li b{color:var(--navy)}
+.small{font-size:19px;color:var(--muted);line-height:1.5}
+.foot{position:absolute;left:64px;right:64px;bottom:20px;display:flex;justify-content:space-between;
+  font-size:14px;color:#97a3b4;letter-spacing:.02em;pointer-events:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.card h3{margin:0 0 8px;font-size:23px;color:var(--navy)}
+.card p{margin:0;font-size:20px;line-height:1.55;color:#3b4a5e}
+.card .tag{display:inline-block;margin-top:10px;font-size:15px;color:var(--accent);background:#e8f1fa;
+  border-radius:999px;padding:3px 10px}
+.card.amber{border-left:4px solid var(--amber)}
+.card.red{border-left:4px solid var(--red)}
+.card.teal{border-left:4px solid var(--teal)}
+.card.blue{border-left:4px solid var(--accent)}
+.callout{margin-top:auto;margin-bottom:38px;background:#0f2d4a;color:#e8f1ff;border-radius:12px;
+  padding:18px 22px;font-size:23px;line-height:1.5}
+.callout b{color:#ffd28a}
+.callout.light{background:#eef4fa;color:#1e3a55;border:1px solid #cfe0ef}
+.callout.light b{color:#a8550b}
+.kv{display:grid;grid-template-columns:46px 1fr;gap:4px 10px;font-size:17px;line-height:1.45;color:#3b4a5e;margin-top:8px}
+.kv i{font-style:normal;color:#8a99ab;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpis.sm .num{font-size:30px}
+.kpis.sm .kpi{padding:10px 14px}
+.sm-cards .card{padding:14px 16px}
+.sm-cards .card h3{font-size:21px;margin-bottom:6px}
+.sm-cards .card p{font-size:18px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;border-top:3px solid var(--accent)}
+.kpi .num{font-size:38px;font-weight:800;color:var(--navy);line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .num small{font-size:18px;font-weight:700;color:var(--muted)}
+.kpi .lab{font-size:16px;color:var(--muted);margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{font-size:19px;padding:7px 14px;border-radius:999px;background:#eef4fa;color:#1e3a55;border:1px solid #cfe0ef}
+.chip.dark{background:var(--navy);color:#fff;border-color:var(--navy)}
+table.tbl{width:100%;border-collapse:collapse;font-size:21px;font-variant-numeric:tabular-nums}
+table.tbl th{text-align:left;font-weight:700;color:var(--muted);font-size:17px;padding:8px 12px;border-bottom:2px solid #c7d3e0}
+table.tbl td{padding:9px 12px;border-bottom:1px solid #e5ecf4;color:#26364a}
+table.tbl tr:last-child td{border-bottom:none}
+table.tbl td.num, table.tbl th.num{text-align:right}
+table.tbl .hl{color:#0b5d57;font-weight:800}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start}
+.mini{font-size:19px;line-height:1.7;color:#334155}
+.mini b{color:var(--navy)}
+.footer-note{margin-top:14px;font-size:18px;color:var(--muted)}
+
+
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:24px 22px}
+.panel h3{margin:0 0 12px;font-size:26px;color:var(--navy)}
+.panel h3 .sub{font-size:15px;font-weight:600;color:#64748b;margin-left:6px}
+.prow{display:grid;grid-template-columns:22px 46px 1fr;gap:4px 8px;font-size:18.5px;line-height:1.55;color:#3b4a5e;margin:15px 0;align-items:start}
+.prow .pn{color:var(--accent);font-weight:800}
+.prow b{color:var(--navy);font-weight:700}
+.prow code{font-family:Consolas,Monaco,monospace;font-size:15px;background:#e8eff7;border-radius:4px;padding:1px 4px}
+.pnote{font-size:17px;color:#64748b;line-height:1.55;margin:14px 0 0}
+.result{margin-top:14px;background:#fff;border:1px solid #cfe0ef;border-radius:10px;padding:12px 14px;font-size:17px;line-height:1.55;color:#1e3a55}
+.result b{color:#12233f}
+
+
+
+.dense .panel{padding:18px 22px}
+.dense .panel h3{font-size:23px;margin-bottom:8px}
+.dense .prow{font-size:17.5px;line-height:1.45;margin:9px 0}
+.dense .bullets li{font-size:16px;margin-bottom:8px}
+.dense .callout{font-size:18.5px;padding:10px 18px}
+.l3{display:flex;gap:10px;padding:9px 12px;border:1px solid var(--line);background:#fff;border-radius:9px;margin:8px 0;font-size:16px;line-height:1.45;color:#3b4a5e}
+.l3 b{flex:0 0 60px;color:var(--navy)}
+
+/* ---------- 深色页 ---------- */
+.slide.dark{background:radial-gradient(1100px 600px at 78% 12%,#1b3c63 0%,#0f1e35 55%,#0b1526 100%);color:#fff}
+.slide.dark::after{background:linear-gradient(90deg,#3b78b8,#0f766e)}
+.slide.dark .foot{color:#7f93ab}
+.cover .ecg{position:absolute;left:0;right:0;top:38%;width:100%;height:260px;opacity:.35}
+.cover-inner{position:relative;z-index:2;margin:auto 90px;padding-top:80px}
+.cover h1{font-size:56px;line-height:1.22;margin:14px 0 22px;font-weight:800;letter-spacing:.01em}
+.cover-sub{font-size:26px;color:#9dc4e8;letter-spacing:.12em;margin-bottom:36px}
+.cover-meta{font-size:22px;color:#dbe7f5;letter-spacing:.02em}
+.cover-date{margin-top:10px;font-size:19px;color:#8fa6bf}
+.cover .foot{color:#6d829a}
+
+.divider{background:radial-gradient(900px 600px at 20% 80%,#17365a 0%,#0e1c31 60%,#0a1424 100%)}
+.divider .ghost{position:absolute;right:70px;top:40px;font-size:300px;font-weight:900;color:rgba(255,255,255,.06);line-height:1}
+.divider-inner{position:relative;z-index:2;margin:auto 90px}
+.divider h2{font-size:72px;margin:8px 0 26px;font-weight:900;letter-spacing:.04em}
+.divider-points{margin:0;padding:0;list-style:none;display:flex;gap:16px;flex-wrap:wrap}
+.divider-points li{font-size:22px;color:#cfe3f6;border:1px solid rgba(160,200,240,.35);border-radius:999px;padding:9px 18px;background:rgba(255,255,255,.04)}
+.divider .mini-toc{margin-top:30px;font-size:21px;color:#9fc2e4;letter-spacing:.08em}
+
+/* ---------- 流程图 ---------- */
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:6px 0 18px}
+.step{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 12px;text-align:center;position:relative}
+.step .st{font-size:19px;font-weight:800;color:var(--navy);margin-bottom:6px}
+.step .sd{font-size:16px;line-height:1.45;color:#4b5c72}
+.step:not(:last-child)::after{content:"→";position:absolute;right:-13px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:20px;font-weight:700}
+.pipe-note{font-size:16px;color:var(--muted);margin-top:2px}
+
+/* ---------- 章节工具 ---------- */
+.layer{display:flex;align-items:center;gap:14px;padding:11px 16px;border-radius:10px;border:1px solid var(--line);background:#fff}
+.layer .ln{width:34px;height:34px;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px;flex:0 0 auto}
+.layer .lt{font-size:20px;font-weight:700;color:var(--navy);width:96px;flex:0 0 auto}
+.layer .ld{font-size:17px;color:#556579}
+.ladder{display:flex;align-items:center;gap:8px;margin:4px 0 8px}
+.ladder .lv{height:54px;flex:1;border-radius:10px;background:linear-gradient(180deg,#d9534f,#b02a26);color:#fff;font-weight:800;font-size:24px;display:grid;place-items:center}
+.ladder .lv.g{background:linear-gradient(180deg,#2f9e7f,#0f766e)}
+.ladder .arw{color:#94a3b8;font-size:22px;font-weight:700}
+.hud{position:fixed;right:14px;top:14px;display:flex;gap:8px;z-index:50;opacity:.55;transition:opacity .2s}
+.hud:hover{opacity:1}
+.hud button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(15,25,40,.62);color:#fff;font-size:17px;cursor:pointer;backdrop-filter:blur(4px)}
+.hud button:hover{background:rgba(29,92,143,.9)}
+#progress{position:fixed;left:0;top:0;height:4px;width:0;background:linear-gradient(90deg,#3b78b8,#0f766e);z-index:60;transition:width .2s}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;background:rgba(8,14,24,.94);color:#e6eef8;
+  padding:18px 28px;font-size:17px;line-height:1.65;z-index:70;display:none;border-top:1px solid rgba(255,255,255,.15)}
+#notes.on{display:block}
+#notes b{color:#ffd28a;margin-right:8px}
+#hint{position:fixed;left:16px;bottom:14px;color:rgba(255,255,255,.55);font-size:13px;z-index:50}
+
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{overflow:visible;background:#fff}
+  .hud,#notes,#hint,#progress{display:none !important}
+  #viewport{position:static;display:block}
+  #stage{transform:none !important;box-shadow:none;width:1280px;height:auto}
+  .slide{display:block !important;position:relative;width:1280px;height:720px;page-break-after:always;break-after:page}
+  .slide:last-child{page-break-after:auto;break-after:auto}
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div id="viewport"><div id="stage">
+
+<!-- ================= 1 · 封面 ================= -->
+<section class="slide dark cover active" data-notes="开场：老师好，我汇报的题目是《面向心电图分析的情境感知与自主交互学习 AI Agent》。汇报分两部分：先讲为什么做，再讲我做了什么。">
+  <svg class="ecg" viewBox="0 0 1280 260" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 130 H210 L240 130 L252 96 L268 176 L286 28 L304 150 L320 118 L340 130 H640 L660 130 L672 100 L688 168 L706 36 L724 146 L740 118 L760 130 H1280"
+          fill="none" stroke="#8fd0ff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <div class="cover-inner">
+    <div class="eyebrow light">本科毕业设计（论文）结题答辩 · 2026</div>
+    <h1>面向心电图分析的<br>情境感知与自主交互学习 AI Agent</h1>
+    <div class="cover-sub">为什么做 × 我做了什么</div>
+    <div class="cover-meta">王允 · PB******** · 计算机科学与技术 · 指导教师 谢洪</div>
+    <div class="cover-date">2026 年 12 月</div>
+  </div>
+  <div class="foot"><span>中国科学技术大学 · 本科毕业论文答辩</span><span>01 / 26</span></div>
+</section>
+
+<!-- ================= 2 · 第一部分 ================= -->
+<section class="slide dark divider" data-notes="第一部分：为什么要做。我只讲三件事——心电判读的固有困难、大模型直接接入的两个风险、现有工作的三个缺口。">
+  <div class="ghost">01</div>
+  <div class="divider-inner">
+    <div class="eyebrow light">第一部分</div>
+    <h2>为什么要做</h2>
+    <ul class="divider-points">
+      <li>心电判读依赖经验</li>
+      <li>大模型输出不可追溯</li>
+      <li>情境与波形混放，无法检验</li>
+    </ul>
+  </div>
+  <div class="foot"><span>一 · 为什么要做</span><span>02 / 26</span></div>
+</section>
+
+<!-- ================= 3 · 背景 ================= -->
+<section class="slide" data-notes="心电是最普及的检查，但判读依赖经验。深度学习已经能把分类做好，大模型又能写报告——看起来正好能补上最后一块，这也是这个课题的起点。">
+  <div class="inner">
+    <div class="eyebrow">一 · 为什么要做</div>
+    <h2 class="title">背景：心电判读的现状</h2>
+    <div class="rule"></div>
+    <p class="lead">心电图是心血管疾病筛查与诊断中<strong>最普及、最基础</strong>的检查；但它同时是一个<strong>高度依赖判读者经验</strong>的任务。</p>
+    <ul class="bullets">
+      <li>心血管疾病长期位居我国居民<b>死因首位</b>，心电图无创、廉价、可重复。</li>
+      <li>一份标准 12 导联心电图，要在数十秒内完成对 <b>心率、节律、传导、电轴、形态与间期</b> 六个方面的判读。</li>
+      <li>还要结合<b>年龄、性别、症状与病史</b>，才能形成处置意见。</li>
+      <li>深度学习已能自动分类，大语言模型又能写报告、能对话——<b>看起来正好能补上最后一块</b>。</li>
+    </ul>
+    <div class="callout light">课题的起点：把“分类”和“解释/建议”这两件事，<b>交给一个系统</b>来协同完成。</div>
+  </div>
+  <div class="foot"><span>一 · 为什么要做</span><span>03 / 26</span></div>
+</section>
+
+<!-- ================= 4 · 痛点 ================= -->
+<section class="slide" data-notes="但直接拼接会有两个风险。第一是编造：没有测量值，模型也能给出具体心率、QT、电轴，而且看起来很合理。第二是污染：情境和波形放进同一句提示，就没法检验发现是不是被情境带了节奏。两者的共同根源是证据链断了。">
+  <div class="inner">
+    <div class="eyebrow">一 · 为什么要做</div>
+    <h2 class="title">痛点：大模型不能“直接接”</h2>
+    <div class="rule"></div>
+    <div class="grid2" style="gap:22px">
+      <div class="card amber">
+        <h3>风险一：编造</h3>
+        <p>没有任何测量值时，模型仍会“自信地”给出具体心率、QT 间期甚至电轴度数。它看起来完全合理，比分类错误更危险。</p>
+        <span class="tag">无证据链</span>
+      </div>
+      <div class="card red">
+        <h3>风险二：污染</h3>
+        <p>把临床情境（急诊/门诊/体检、年龄、主诉）混进同一句提示，就无法检验“发现”是否被情境带了节奏。</p>
+        <span class="tag">无对照组</span>
+      </div>
+    </div>
+    <div class="callout">两个风险都源于<b>“证据链断了”</b>，而不是模型不够大。</div>
+  </div>
+  <div class="foot"><span>一 · 为什么要做</span><span>04 / 26</span></div>
+</section>
+
+<!-- ================= 5 · 三个缺口 ================= -->
+<section class="slide" data-notes="整理现有工作，有三个缺口：不可比、不可追、无基准。它们分别对应我后面的三组实验：分类主指标加消融、五维与三臂、情境敏感性基准。">
+  <div class="inner">
+    <div class="eyebrow">一 · 为什么要做</div>
+    <h2 class="title">现有研究的三个缺口</h2>
+    <div class="rule"></div>
+    <div class="stack">
+      <div class="card blue">
+        <h3>缺口一 · 不可比</h3>
+        <p>标签体系、划分口径不统一，记录级划分还会造成泄漏，跨论文的数字不能直接比较。</p>
+        <span class="tag">对应：分类主指标 + 患者级划分 + 六变体消融</span>
+      </div>
+      <div class="card teal">
+        <h3>缺口二 · 不可追</h3>
+        <p>输出只是概率和标签，没有证据链；一旦出错，无法定位是哪一步、哪个数产生了问题。</p>
+        <span class="tag">对应：五维评测 + 三臂对照</span>
+      </div>
+      <div class="card amber">
+        <h3>缺口三 · 无基准</h3>
+        <p>情境对诊断的作用缺少可测定义与基准，无法判断“情境到底改变了什么”。</p>
+        <span class="tag">对应：情境敏感性基准（40 条 × 3 情境）</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>一 · 为什么要做</span><span>05 / 26</span></div>
+</section>
+
+<!-- ================= 6 · 课题目标 ================= -->
+<section class="slide" data-notes="这一页是课题的任务目标。一句话：做一个能读懂病人情境、能自己调工具、还要能说清依据的心电智能体。四项能力分别对应后面的数据管线、发现层与工具链、Agent 调度、报告输出。">
+  <div class="inner">
+    <div class="eyebrow">一 · 为什么要做</div>
+    <h2 class="title">课题目标：一个 ECG 场景下的医疗智能体</h2>
+    <div class="rule"></div>
+    <p class="lead">本项目旨在结合 <strong>AI Agent</strong> 技术与 <strong>ECG 医疗场景</strong>，构建一个具备<strong>情境理解、可信推理与自主工具调度</strong>能力的医疗智能体。系统预期支持四项能力：</p>
+    <div class="grid4">
+      <div class="card"><div class="k">01</div><h3>读取数据</h3><p>自动读取 ECG 时序数据。</p><span class="tag">对应 数据层</span></div>
+      <div class="card"><div class="k">02</div><h3>情境推断</h3><p>综合患者背景、病程与上下文描述进行临床推断。</p><span class="tag">对应 决策层</span></div>
+      <div class="card"><div class="k">03</div><h3>工具调度</h3><p>自主选择并调用诊断工具链。</p><span class="tag">对应 Agent 层 + 工具链</span></div>
+      <div class="card"><div class="k">04</div><h3>报告输出</h3><p>输出结构化报告与可解释的推理路径。</p><span class="tag">对应 展示层</span></div>
+    </div>
+    <div class="callout light">研究价值：既具学术前沿意义，也有潜在的医学辅助诊断价值——为医疗 AI 的<b>可信性与实用性</b>提供一份可验证的实践。</div>
+  </div>
+  <div class="foot"><span>一 · 为什么要做</span><span>06 / 26</span></div>
+</section>
+
+<!-- ================= 7 · 目标与约束 ================= -->
+<section class="slide" data-notes="所以本文的目标是：让发现可追溯、让建议可验证。落地为三条硬约束：发现层白名单、没测就不说、口径写清楚。这三条不是写在提示词里的，而是写进系统结构里。">
+  <div class="inner">
+    <div class="eyebrow">一 · 为什么要做</div>
+    <h2 class="title">本文的回答：三条硬约束</h2>
+    <div class="rule"></div>
+    <div class="callout" style="margin:0 0 18px;background:#eef4fa;color:#1e3a55;border:1px solid #cfe0ef">
+      目标：让“发现”<b>可追溯</b>，让“建议”<b>可验证</b>。
+    </div>
+    <div class="grid3">
+      <div class="card"><h3><span style="color:#1d5c8f">01</span> 发现层白名单</h3>
+        <p>发现层只能来自分类器阳性集合，越界条目丢弃并注明。</p></div>
+      <div class="card"><h3><span style="color:#1d5c8f">02</span> 没测就不说</h3>
+        <p>工具失败返回空值与“测量不足”标志，绝不用 0 冒充测量值。</p></div>
+      <div class="card"><h3><span style="color:#1d5c8f">03</span> 口径写清楚</h3>
+        <p>阈值只在验证集上定；划分锚点固定；评测与演示共用同一提示骨架。</p></div>
+    </div>
+    <div class="callout">这三条约束的关键在于：<b>把约束写进系统结构</b>，而不是只写进提示词。</div>
+  </div>
+  <div class="foot"><span>一 · 为什么要做</span><span>07 / 26</span></div>
+</section>
+
+<!-- ================= 8 · 第二部分 ================= -->
+<section class="slide dark divider" data-notes="第二部分：我做了什么。按数据、模型、知识、Agent、评测、质量顺序展开。">
+  <div class="ghost">02</div>
+  <div class="divider-inner">
+    <div class="eyebrow light">第二部分</div>
+    <h2>我做了什么</h2>
+    <div class="mini-toc">数据 · 模型 · 知识 · Agent · 评测 · 质量</div>
+  </div>
+  <div class="foot"><span>二 · 我做了什么</span><span>08 / 26</span></div>
+</section>
+
+<!-- ================= 9 · 总体地图 ================= -->
+<section class="slide" data-notes="整体是六层结构：数据、模型、知识、Agent、评测、展示。两条关键分界：发现层与决策层；框架路径与评测路径。论文里的数字全部来自评测路径，这点要主动声明。">
+  <div class="inner">
+    <div class="eyebrow">二 · 我做了什么</div>
+    <h2 class="title">总体地图：六层、三路径、两层输出</h2>
+    <div class="rule"></div>
+    <div class="two-col" style="grid-template-columns:1.15fr .85fr">
+      <div class="stack">
+        <div class="layer"><span class="ln">6</span><span class="lt">展示层</span><span class="ld">Gradio 网页 · 四个页签（波形报告 / 知识库 / 参考答案 / 评测）</span></div>
+        <div class="layer"><span class="ln">5</span><span class="lt">评测层</span><span class="ld">独立脚本：分类指标 · Agent 五维 · 情境基准 · 报告质量评分</span></div>
+        <div class="layer"><span class="ln">4</span><span class="lt">Agent 层</span><span class="ld">ReAct 编排：规划 → 工具调用 → 反思 → 报告</span></div>
+        <div class="layer"><span class="ln">3</span><span class="lt">知识层</span><span class="ld">分级可信知识库（来源 + 等级，可检索）</span></div>
+        <div class="layer"><span class="ln">2</span><span class="lt">模型层</span><span class="ld">ECGFounder 发现层 + 确定性测量工具</span></div>
+        <div class="layer"><span class="ln">1</span><span class="lt">数据层</span><span class="ld">预处理 · 标签重建 · 患者级划分</span></div>
+      </div>
+      <div class="stack">
+        <div class="card"><h3>分界一：发现层 / 决策层</h3>
+          <p>发现层只报波形上客观可见的诊断；风险与建议层才允许随患者情境变化。</p></div>
+        <div class="card"><h3>分界二：框架路径 / 评测路径</h3>
+          <p>论文数字全部来自评测 harness；框架里的规划、记忆不参与指标计算。</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>二 · 我做了什么</span><span>09 / 26</span></div>
+</section>
+
+<!-- ================= 10 · 数据集 ================= -->
+<section class="slide" data-notes="先看数据本身：PhysioNet/CinC 2020 六个子集、43 101 条原始 12 导联记录，采样率与时长各不相同。官方给出 27 个评分类别。测试集 3 754 条里，PTB 和 INCART 各只有 7 条和 2 条，后面只看作参考，不作结论。">
+  <div class="inner">
+    <div class="eyebrow">二 · 我做了什么</div>
+    <h2 class="title">数据集：PhysioNet/CinC 2020 六个子集</h2>
+    <div class="rule"></div>
+    <div class="two-col" style="grid-template-columns:1.3fr .7fr">
+      <div>
+        <table class="tbl" style="font-size:19px">
+          <tr><th>子集</th><th>数据特点</th><th class="num">测试集记录数</th></tr>
+          <tr><td>CPSC2018</td><td>12 导联短记录，标签以节律与传导异常为主</td><td class="num">516</td></tr>
+          <tr><td>CPSC2018-Extra</td><td>与 CPSC2018 同源，但批次更嘈杂</td><td class="num">131</td></tr>
+          <tr><td>Georgia</td><td>采样率与记录时长较统一，标签覆盖面广</td><td class="num">946</td></tr>
+          <tr><td>PTB</td><td>单中心，样本极少</td><td class="num">7</td></tr>
+          <tr><td>PTB-XL</td><td>规模最大，具备患者标识与诊断报告</td><td class="num">2&nbsp;152</td></tr>
+          <tr><td>INCART</td><td>长记录，以缺血与心律失常为主，样本极少</td><td class="num">2</td></tr>
+          <tr><td>合计</td><td>—</td><td class="num hl">3&nbsp;754</td></tr>
+        </table>
+        <div class="footer-note">原始记录共 43 101 条，均为 12 导联；采样率、记录时长与标签风格因中心而异。</div>
+      </div>
+      <div class="stack">
+        <div class="card"><h3>官方评分口径</h3><p>27 个评分类别，每类对应一个或多个 SNOMED CT 代码；一份记录可以同时有多个标签。</p></div>
+        <div class="card amber"><h3>两个“仅参考”</h3><p>PTB（7 条）与 INCART（2 条）测试样本过少，跨源分析中只列数值、不下结论。</p></div>
+      </div>
+    </div>
+    <div class="callout light" style="margin-top:14px">多中心数据既是优势也是挑战：它是天然的跨中心测试场，但采样率、时长与标签风格都不统一。</div>
+  </div>
+  <div class="foot"><span>二 · 我做了什么</span><span>10 / 26</span></div>
+</section>
+
+<!-- ================= 11 · 数据处理 ================= -->
+<section class="slide" data-notes="处理分四步：按官方评分集重写标签并把类序固定；按 ECGFounder 协议做预处理；按患者重新划分并加三条断言；修复历史遗留的两处数据缺陷。结果是 37 749 条、零泄漏。">
+  <div class="inner">
+    <div class="eyebrow">二 · 我做了什么</div>
+    <h2 class="title">数据处理：从 43 101 条到 37 749 条</h2>
+    <div class="rule"></div>
+    <div class="kpis sm" style="grid-template-columns:1fr 1fr 1.5fr 1fr;margin-bottom:14px">
+      <div class="kpi"><div class="num">37 749</div><div class="lab">有效样本（剔除 5 352）</div></div>
+      <div class="kpi"><div class="num">27</div><div class="lab">官方评分类别</div></div>
+      <div class="kpi"><div class="num" style="font-size:30px">30 232 / 3 763 / 3 754</div><div class="lab">患者级划分（训练 / 验证 / 测试）</div></div>
+      <div class="kpi"><div class="num">0</div><div class="lab">患者级泄漏</div></div>
+    </div>
+    <div class="grid2 sm-cards" style="gap:14px">
+      <div class="card"><h3>① 标签重建</h3><p>按官方评分集重写 27 类，类序按 SNOMED 字典序固定；剔除“全部标签均为非评分”的记录。</p></div>
+      <div class="card"><h3>② 预处理</h3><p>50 Hz 陷波 → 0.67–40 Hz 四阶带通 → 0.4 s 中值去基线 → 重采样 500 Hz → 居中裁剪/零填充到 5 000 点 → 12 导联联合 <span style="white-space:nowrap">z-score</span>。</p></div>
+      <div class="card"><h3>③ 患者级划分</h3><p>同一患者不跨集合；划分锚点固定；三条硬断言，任一不满足即中止。</p></div>
+      <div class="card"><h3>④ 质量修复</h3><p>54 条短记录清零缺陷重建；INCART 74 条重处理；填充区在归一化后显式置零。</p></div>
+    </div>
+    <div class="callout" style="margin-top:12px;font-size:20px;padding:14px 20px">踩过的坑：类序错位曾让全部指标失效；记录级划分会泄漏——类序固定、按患者划分、断言把关。</div>
+  </div>
+  <div class="foot"><span>二 · 我做了什么</span><span>11 / 26</span></div>
+</section>
+
+<!-- ================= 12 · ECGFounder ================= -->
+<section class="slide" data-notes="这一页介绍发现层所用基础模型的来历：北京大学洪申达课题组联合麻省总医院、哈佛医学院与埃默里大学提出，2024 年预印本、2025 年 6 月发表于 NEJM AI；基于哈佛—埃默里数据库 1 077 万份 12 导联心电图、覆盖 150 个诊断类别；据原文报告内部验证 80 个诊断 AUROC 超过 0.95，并在多个外部数据集验证。它是判别式模型，只输出概率、不写报告，正好充当发现层。">
+  <div class="inner">
+    <div class="eyebrow">二 · 我做了什么</div>
+    <h2 class="title">ECGFounder：一个基于千万份心电记录的基础模型</h2>
+    <div class="rule"></div>
+    <div class="two-col" style="grid-template-columns:1.05fr .95fr">
+      <ul class="bullets" style="font-size:20px">
+        <li><b>来历</b>：北京大学洪申达课题组联合麻省总医院、哈佛医学院与埃默里大学提出；2024 年公开预印本（arXiv:2410.04133），2025 年 6 月发表于 <b><span style="white-space:nowrap">NEJM AI</span></b>。</li>
+        <li><b>训练数据</b>：哈佛—埃默里心电数据库 <b>1 077 万份</b> 12 导联心电图，覆盖 <b>150 个</b>诊断类别。</li>
+        <li><b>验证</b>：据该文报告，内部验证 80 个诊断 AUROC 超过 0.95，并在多个外部数据集上验证跨域泛化。</li>
+        <li><b>形态</b>：一维卷积主干（Net1D），支持多导联与低导联输入；官方公开权重与推理代码。</li>
+      </ul>
+      <div class="stack">
+        <div class="kpis" style="grid-template-columns:1fr 1fr">
+          <div class="kpi"><div class="num" style="font-size:32px">1 077 万</div><div class="lab">12 导联训练记录</div></div>
+          <div class="kpi"><div class="num">150</div><div class="lab">诊断类别</div></div>
+          <div class="kpi"><div class="num">80</div><div class="lab">内部验证 AUROC &gt; 0.95</div></div>
+          <div class="kpi"><div class="num" style="font-size:30px">12 导联</div><div class="lab">本课题使用的官方权重</div></div>
+        </div>
+        <div class="card"><h3>定位：判别式基础模型</h3><p>只输出诊断概率，不写文字报告、不解释依据——正好充当“发现层”，把解释与决策留给上层。</p></div>
+      </div>
+    </div>
+    <div class="callout light" style="margin-top:14px">本课题的用法：加载官方 12 导联权重，冻结主干，只在其 1 024 维特征上训练 27 类分类头——下一页展开。</div>
+  </div>
+  <div class="foot"><span>二 · 我做了什么</span><span>12 / 26</span></div>
+</section>
+
+<!-- ================= 13 · 发现层 ================= -->
+<section class="slide" data-notes="发现层用 ECGFounder 的冻结特征加两层感知机。测试集宏平均 AUC 0.9456，Top-5 97.66%。逐类阈值用 Youden 在验证集上定，范围 0.062 到 0.658。">
+  <div class="inner">
+    <div class="eyebrow">二 · 我做了什么</div>
+    <h2 class="title">发现层：ECGFounder 冻结特征 + 轻量头</h2>
+    <div class="rule"></div>
+    <div class="two-col" style="grid-template-columns:1fr 1.05fr">
+      <ul class="bullets" style="font-size:21px">
+        <li><b>ECGFounder</b>：NEJM AI 2025；哈佛—埃默里 <b>1 077 万份</b> 12 导联心电图、<b>150 类</b>。</li>
+        <li>冻结主干，取 <b>1 024 维</b>全局向量 → 512 → 27；Sigmoid 输出。</li>
+        <li>逐类 <b>Youden 阈值</b>（0.062～0.658）随模型保存。</li>
+        <li>四道输入校验：类型、形状、NaN/无穷、长度。</li>
+      </ul>
+      <div class="stack">
+        <div class="kpis" style="grid-template-columns:1fr 1fr">
+          <div class="kpi"><div class="num">0.9456</div><div class="lab">宏平均 AUC · CI 0.9393–0.9519</div></div>
+          <div class="kpi"><div class="num">97.66%</div><div class="lab">Top-5 命中率</div></div>
+          <div class="kpi"><div class="num">0.4374</div><div class="lab">宏平均 F1（Youden）</div></div>
+          <div class="kpi"><div class="num">0.5822</div><div class="lab">平均精度均值 mAP</div></div>
+        </div>
+        <div class="card"><p style="font-size:19px">Top-1 <b>86.65%</b> · Top-3 <b>95.92%</b> · Top-5 <b>97.66%</b>（患者级测试集 3 754 条）</p></div>
+      </div>
+    </div>
+    <div class="callout light" style="margin-top:16px">为什么冻结主干：标注规模（约三万条）不足以从头训练千万级参数；冻结后实验差异只来自分类头与数据口径，归因才干净。</div>
+  </div>
+  <div class="foot"><span>二 · 我做了什么</span><span>13 / 26</span></div>
+</section>
+
+<!-- ================= 14 · 逐类与误差 ================= -->
+<section class="slide" data-notes="逐类看：最好的三类都依赖心率或电轴，特征明确；最弱的三类边界模糊或样本极少。主要混淆是窦性心律向形态类溢出，这其实是多标签重叠，不是单纯分类错误。长尾分布也是我们采用宏平均 AUC 的原因。">
+  <div class="inner">
+    <div class="eyebrow">二 · 我做了什么</div>
+    <h2 class="title">逐类表现与误差分析</h2>
+    <div class="rule"></div>
+    <div class="grid2">
+      <div class="card teal"><h3>最强三类</h3>
+        <table class="tbl" style="font-size:20px">
+          <tr><td>窦性心动过速</td><td class="num">0.9954</td></tr>
+          <tr><td>心动过缓</td><td class="num">0.9896</td></tr>
+          <tr><td>左前分支阻滞</td><td class="num">0.9875</td></tr>
+        </table></div>
+      <div class="card amber"><h3>最弱三类</h3>
+        <table class="tbl" style="font-size:20px">
+          <tr><td>非特异性室内传导障碍</td><td class="num">0.8300</td></tr>
+          <tr><td>T 波倒置</td><td class="num">0.8572</td></tr>
+          <tr><td>室性期前收缩（PVC）</td><td class="num">0.8834</td></tr>
+        </table></div>
+    </div>
+    <div class="callout light" style="margin-top:14px">
+      主要混淆：窦性心律 → T 波倒置 <b>110</b> 例 · → T 波异常 <b>79</b> 例 · → 室性期前收缩 <b>74</b> 例（多标签重叠）<br>
+      长尾：最多 <b>2 070</b> 条、最少 <b>23</b> 条 → 所以主指标用<b>宏平均 AUC</b>
+    </div>
+  </div>
+  <div class="foot"><span>二 · 我做了什么</span><span>14 / 26</span></div>
+</section>
+
+<!-- ================= 15 · 消融 ================= -->
+<section class="slide" data-notes="六变体消融回答“为什么要分层”：C 比 C2 高、D 比 D2 高，说明增益几乎全部来自数据源指示变量，年龄性别没有增益甚至略降。所以情境影响的是风险与处置，而不是波形分类。">
+  <div class="inner">
+    <div class="eyebrow">二 · 我做了什么</div>
+    <h2 class="title">验证“为什么要分层”：六变体消融</h2>
+    <div class="rule"></div>
+    <table class="tbl">
+      <tr><th>变体</th><th>输入</th><th class="num">宏平均 AUC</th></tr>
+      <tr><td>A</td><td>仅信号</td><td class="num">0.9456</td></tr>
+      <tr><td>B</td><td>对比学习表征</td><td class="num">0.9486</td></tr>
+      <tr><td>C</td><td>信号 + 全部元数据（含数据源）</td><td class="num hl">0.9592</td></tr>
+      <tr><td>C2</td><td>信号 + 年龄性别</td><td class="num">0.9445</td></tr>
+      <tr><td>D</td><td>对比表征 + 全部元数据</td><td class="num hl">0.9655</td></tr>
+      <tr><td>D2</td><td>对比表征 + 年龄性别</td><td class="num">0.9468</td></tr>
+    </table>
+    <div class="callout" style="margin-top:18px">C 比 C2 高 0.015、D 比 D2 高 0.019：<b>增益来自数据源指示变量</b>，年龄与性别几乎无增益，甚至略降。情境影响的是风险与处置，而非波形分类。</div>
+  </div>
+  <div class="foot"><span>二 · 我做了什么</span><span>15 / 26</span></div>
+</section>
+
+<!-- ================= 16 · 三个测量工具 ================= -->
+<section class="slide" data-notes="这一页把三个工具拆开看。R 峰检测支持四种算法、默认 Pan-Tompkins，输出 R 峰、心率与 RR，并用 QRS 频段峰峰值 0.15 mV 做质量守卫。HRV 由 RR 间期算时域 SDNN/RMSSD/pNN50 与频域 LF/HF，4 Hz 重采样加 Welch。QT 在 II 导联定位 QRS 起点与 T 波终点，输出 QT、三种 QTc、QRS 与 PR。三个工具都不依赖学习模型。">
+  <div class="inner">
+    <div class="eyebrow">二 · 我做了什么</div>
+    <h2 class="title">三个测量工具：R 峰、心率变异性与 QT</h2>
+    <div class="rule"></div>
+    <div class="grid3" style="gap:16px">
+      <div class="card teal">
+        <h3>R 峰检测</h3>
+        <div class="kv"><i>方法</i><span>Pan-Tompkins（默认）· Hamilton · Elgendi · 自适应</span></div>
+        <div class="kv"><i>做法</i><span>5–15 Hz 带通 → 差分平方积分 → 自适应阈值 → 回原始信号定峰</span></div>
+        <div class="kv"><i>输出</i><span>R 峰位置、心率、RR 间期</span></div>
+        <div class="kv"><i>守卫</i><span>QRS 频段峰峰值 &lt; 0.15 mV → 测量不足</span></div>
+      </div>
+      <div class="card blue">
+        <h3>心率变异性 HRV</h3>
+        <div class="kv"><i>输入</i><span>由 R 峰得到的 RR 间期</span></div>
+        <div class="kv"><i>时域</i><span>SDNN、RMSSD、pNN50、CV-RR</span></div>
+        <div class="kv"><i>频域</i><span>LF 0.04–0.15 Hz · HF 0.15–0.4 Hz · LF/HF</span></div>
+        <div class="kv"><i>做法</i><span>4 Hz 重采样 + Welch 功率谱</span></div>
+        <div class="kv"><i>边界</i><span>RR 段 &lt; 3 或恒定 RR → 返回空值</span></div>
+      </div>
+      <div class="card amber">
+        <h3>间期测量 QT</h3>
+        <div class="kv"><i>导联</i><span>II 导联 + R 峰</span></div>
+        <div class="kv"><i>输出</i><span>QT、QTc（Bazett / Fridericia / Framingham）、QRS 时限、PR 间期</span></div>
+        <div class="kv"><i>参考</i><span>QRS &lt; 120 ms · PR 120–200 ms · QTc &gt; 500 ms 提示延长</span></div>
+        <div class="kv"><i>边界</i><span>定位失败 → 测量不足（简化 delineate 已禁用）</span></div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:16px">三个工具都不依赖学习模型、结果可复算；统一约定：测不出就返回空值 +“测量不足”，绝不返回 0。</div>
+  </div>
+  <div class="foot"><span>二 · 我做了什么</span><span>16 / 26</span></div>
+</section>
+
+<!-- ================= 17 · 工具链 ================= -->
+<section class="slide" data-notes="这一页讲边界与失败语义：质量守卫防止把噪声当 QRS；两个边界情形分别是 HRV 的 0/0 和 QT 的假定位；最后统一失败语义。举一个真实故障：导联脱落叠加 50 Hz 工频，检测器把噪声当 QRS，输出 154 到 190 次每分的假性心动过速。我们还禁用了会算出 139 毫秒假 QT 的简化分支。">
+  <div class="inner">
+    <div class="eyebrow">二 · 我做了什么</div>
+    <h2 class="title">工具链的边界：质量守卫与失败语义</h2>
+    <div class="rule"></div>
+    <div class="grid2">
+      <div class="card"><h3>质量守卫（QRS 频段）</h3><p>5–15 Hz 峰峰值 &lt; 0.15 mV → 判为“导联脱落或纯噪声”，直接返回“测量不足”。</p></div>
+      <div class="card amber"><h3>真实故障案例</h3><p>导联脱落叠加 50 Hz 工频，检测器把噪声当 QRS，输出 <b>154–190 次/分</b>的“规律心动过速”。</p></div>
+      <div class="card"><h3>两个边界情形</h3><p>恒定 RR 时 LF/HF 退化为 0/0 → 返回空值；简化 delineate 曾算出 <b>139 ms</b> 的假 QT，已禁用。</p></div>
+      <div class="card teal"><h3>统一的失败语义</h3><p>空值 +“测量不足”标志；“成功但标记不足”与“抛出异常”同等计为失败。</p></div>
+    </div>
+    <div class="callout">绝不把 0、空串或“设备正常”当作测量值传递。</div>
+  </div>
+  <div class="foot"><span>二 · 我做了什么</span><span>17 / 26</span></div>
+</section>
+
+<!-- ================= 18 · 知识库 ================= -->
+<section class="slide" data-notes="这一页分左右两半：左边是构建，离线做一次，四步——采集、分级、提炼、编译，得到 27 类 595 条判据、201 条来源引用；右边是使用，每次报告在线检索，取总论加阳性详情加全 27 类目录，按阳性诊断取用，每条片段附来源与等级。">
+  <div class="inner">
+    <div class="eyebrow">二 · 我做了什么</div>
+    <h2 class="title">分级可信知识库：怎么建、怎么用</h2>
+    <div class="rule"></div>
+    <div class="two-col" style="gap:22px;align-items:stretch;margin-top:auto;margin-bottom:auto">
+      <div class="panel">
+        <h3>构建 <span class="sub">离线 · 一次</span></h3>
+        <div class="prow"><span class="pn">①</span><b>采集</b><span>PubMed / ECGpedia / LITFL → 201 条来源引用</span></div>
+        <div class="prow"><span class="pn">②</span><b>分级</b><span>A / B / C 三级证据 → A 0 · B 166 · C 35</span></div>
+        <div class="prow"><span class="pn">③</span><b>提炼</b><span>LLM 结构化：定义 · 判据 · 鉴别 · 处理</span></div>
+        <div class="prow"><span class="pn">④</span><b>编译</b><span>master + 27 类，每条带 [来源, 等级]</span></div>
+        <div class="chips" style="margin:10px 0 0">
+          <span class="chip dark">27 类 · 595 条判据</span>
+          <span class="chip">2–48 条/类</span>
+          <span class="chip">174 份文档</span>
+        </div>
+        <p class="pnote">方向序列门：编译时按条目方向过滤，防止左右束支判据互染。</p>
+      </div>
+      <div class="panel">
+        <h3>使用 <span class="sub">在线 · 每次报告</span></h3>
+        <div class="prow"><span class="pn">①</span><b>检索</b><span><code>query_medical_knowledge</code>：总论 + 阳性详情 + 全 27 类目录</span></div>
+        <div class="prow"><span class="pn">②</span><b>取用</b><span>报告生成时，按分类器判定的阳性诊断取用</span></div>
+        <div class="prow"><span class="pn">③</span><b>留痕</b><span>每条片段附 [来源, 等级]，开头统一免责声明</span></div>
+        <div class="prow"><span class="pn">④</span><b>约束</b><span>只对阳性类取用，不凭空补病</span></div>
+      </div>
+    </div>
+      </div>
+  <div class="foot"><span>二 · 我做了什么</span><span>18 / 26</span></div>
+</section>
+
+<!-- ================= 19 · Agent ================= -->
+<section class="slide" data-notes="这一页分两半。左边是 ReAct 循环五步：清空记忆、制定计划、逐步执行、反思、综合；最多十步，上限耗尽要显式标“未完成”。右边是三层输出：发现层受白名单约束，风险层给低中高，建议层给常规紧急急诊；情境五项只进风险和建议层，紧急度答案字段从不进提示；建议分三态，失败必须明说“分析未完成”。底部是提示里两条相邻的约束。">
+  <div class="inner">
+    <div class="eyebrow">二 · 我做了什么</div>
+    <h2 class="title">Agent 编排与双层输出</h2>
+    <div class="rule"></div>
+    <div class="two-col dense" style="gap:22px;align-items:stretch">
+      <div class="panel">
+        <h3>编排：ReAct 循环 <span class="sub">最多 10 步 · 每轮一步</span></h3>
+        <div class="prow"><span class="pn">①</span><b>清空</b><span>每例开始清空记忆，避免上一位患者的工具结果污染本次计划</span></div>
+        <div class="prow"><span class="pn">②</span><b>计划</b><span>LLM 以 JSON 给出计划；解析失败回退默认四步（R 峰 / HRV / QT / 分类）</span></div>
+        <div class="prow"><span class="pn">③</span><b>执行</b><span>每轮只做一步，参数由记忆注入：RR → HRV，R 峰 + 性别 → QT</span></div>
+        <div class="prow"><span class="pn">④</span><b>反思</b><span>规则校验（心率 20–300、QT 200–700、跨工具心率差 ≤ 20）；仅对分类与异常结果调 LLM 复核</span></div>
+        <div class="prow"><span class="pn">⑤</span><b>综合</b><span>失败步骤计数并调整措辞；失败不中断整体流程，但必须留痕</span></div>
+      </div>
+      <div class="panel">
+        <h3>输出：三层 + 两条边界 <span class="sub">固定 JSON 结构</span></h3>
+        <div class="l3"><b>发现层</b><span>只来自阳性集合：提示约束 + 解析后过滤两道闸门，越界丢弃并注明</span></div>
+        <div class="l3"><b>风险层</b><span>低 / 中 / 高 + 理由</span></div>
+        <div class="l3"><b>建议层</b><span>常规 / 紧急 / 急诊 + 具体动作</span></div>
+        <ul class="bullets" style="font-size:16.5px;margin-top:10px">
+          <li>情境五项（年龄、性别、场景、主诉、病史）只进风险与建议层；“紧急度”答案字段永不入提示。</li>
+          <li>三态建议：有阳性 / 无阳性 / 未运行或失败——失败须写“分析未完成，请勿据此排除异常”。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:10px;font-size:18px;padding:10px 18px">提示里两条约束紧挨着：情境“仅用于风险与建议层”——下一句就是“确定性工具输出是发现层唯一依据、不可编造”。</div>
+  </div>
+  <div class="foot"><span>二 · 我做了什么</span><span>19 / 26</span></div>
+</section>
+
+<!-- ================= 20 · 评测设计 ================= -->
+<section class="slide" data-notes="评测先说分母。五维：工具选择、注入纠错、数值幻觉、发现层 Top-5、报告质量。三臂：主臂、报告臂、知识库臂。情境基准 40 条乘 3。三处口径声明必须主动说：注入有对照组、报告臂有真值泄漏、评测和演示是两套代码。">
+  <div class="inner">
+    <div class="eyebrow">二 · 我做了什么</div>
+    <h2 class="title">评测设计：先说分母，再说分数</h2>
+    <div class="rule"></div>
+    <div class="chips" style="margin-bottom:14px">
+      <span class="chip dark">五维：</span>
+      <span class="chip">工具选择</span><span class="chip">注入纠错</span><span class="chip">数值幻觉</span>
+      <span class="chip">发现层 Top-5</span><span class="chip">报告质量</span>
+    </div>
+    <div class="grid3" style="gap:14px">
+      <div class="card"><h3>主臂</h3><p>只给工具摘要与情境。</p></div>
+      <div class="card"><h3>报告臂</h3><p>额外给医生原始报告。</p></div>
+      <div class="card"><h3>知识库臂</h3><p>额外注入 27 类知识目录。</p></div>
+    </div>
+    <div class="chips" style="margin:12px 0 0">
+      <span class="chip">评测集 130 条 · 覆盖全部 27 类</span>
+      <span class="chip">情境基准 40 条 × 3 情境 = 120 实例</span>
+      <span class="chip">注入 7 条 + 123 条对照组</span>
+    </div>
+    <div class="callout light" style="margin-top:14px">
+      三处声明：<b>注入有对照组</b> · <b>报告臂存在真值泄漏（只能得出“未让结果变差”）</b> · <b>评测路径与框架路径是两套代码</b>
+    </div>
+  </div>
+  <div class="foot"><span>二 · 我做了什么</span><span>20 / 26</span></div>
+</section>
+
+<!-- ================= 21 · 结果一 ================= -->
+<section class="slide" data-notes="五维结果：注入纠错 7/7，对照 4.07%；幻觉 1.21%；发现层 Top-5 93.08%。三臂总分 3.369、3.377、3.177，依据性均分最高。报告臂虽然略高但存在泄漏，所以不能说“加报告更好”。知识库臂分数最低，但幻觉和主臂同量级，说明分数低不等于知识有害。">
+  <div class="inner">
+    <div class="eyebrow">二 · 我做了什么</div>
+    <h2 class="title">结果一：五维评测与三臂对照</h2>
+    <div class="rule"></div>
+    <div class="grid2" style="grid-template-columns:1.05fr 1fr">
+      <div>
+        <table class="tbl" style="font-size:20px">
+          <tr><th>维度</th><th>结果</th></tr>
+          <tr><td>工具选择</td><td>精确率 0.6127 / 召回率 1.000 / 完全匹配 6</td></tr>
+          <tr><td>注入纠错</td><td>7/7（对照组自然标记率 4.07%）</td></tr>
+          <tr><td>数值幻觉</td><td>1.21%（6/497）</td></tr>
+          <tr><td>发现层</td><td>Top-5 准确率 93.08%（121/130）</td></tr>
+        </table>
+        <div class="footer-note">报告臂幻觉 0.99%（5/506），知识库臂 1.35%（9/665）。</div>
+      </div>
+      <div>
+        <table class="tbl" style="font-size:19px">
+          <tr><th>臂</th><th class="num">总分</th><th class="num">正确性</th><th class="num">完整性</th><th class="num">依据性</th></tr>
+          <tr><td>主臂</td><td class="num">3.369</td><td class="num">3.115</td><td class="num">2.869</td><td class="num hl">4.200</td></tr>
+          <tr><td>报告臂</td><td class="num">3.377</td><td class="num">3.138</td><td class="num">2.877</td><td class="num hl">4.185</td></tr>
+          <tr><td>知识库臂</td><td class="num">3.177</td><td class="num">2.846</td><td class="num">2.815</td><td class="num hl">4.108</td></tr>
+        </table>
+        <div class="footer-note">依据性三维均分 4.11–4.20（满分 5）。</div>
+      </div>
+    </div>
+    <ul class="bullets" style="font-size:20px;margin-top:14px">
+      <li>7/7 对 4.07%：<b>有对照组</b>才能说明纠错不是自然标记。</li>
+      <li>幻觉率的分母是 <b>497 条数值声明</b>；知识库臂声明最多（665 条），幻觉率仍与主臂同量级。</li>
+      <li>报告臂只高 0.008 分，且注入的是真值——“未让结果变差”，不是更强。</li>
+    </ul>
+    <div class="callout">报告臂有泄漏，不能宣称“加报告更好”；知识库臂分最低但幻觉同量级，<b>分低不等于知识有害</b>。</div>
+  </div>
+  <div class="foot"><span>二 · 我做了什么</span><span>21 / 26</span></div>
+</section>
+
+<!-- ================= 22 · 结果二 ================= -->
+<section class="slide" data-notes="情境基准：白名单内 570/570，越界 0；单调性违例 0；敏感性 97.5%；风险等级变化 90%；严格一致性 77.5%，差异来自温度 0.3 下选取子集不同。跨源要说明各源活跃类别数不同，不能直接比。MIMIC 只做了零样本域分析。">
+  <div class="inner">
+    <div class="eyebrow">二 · 我做了什么</div>
+    <h2 class="title">结果二：情境基准与跨源泛化</h2>
+    <div class="rule"></div>
+    <div class="two-col" style="grid-template-columns:.95fr 1.05fr">
+      <div>
+        <table class="tbl" style="font-size:20px">
+          <tr><th>情境指标</th><th class="num">结果</th></tr>
+          <tr><td>发现层白名单内比例</td><td class="num hl">100%（570/570）</td></tr>
+          <tr><td>严格集合一致性</td><td class="num">77.5%</td></tr>
+          <tr><td>紧急度单调性违例</td><td class="num">0</td></tr>
+          <tr><td>紧急度敏感性</td><td class="num">97.5%</td></tr>
+          <tr><td>风险等级变化率</td><td class="num">90%</td></tr>
+        </table>
+        <div class="footer-note">安全性（越界 0）与稳定性（77.5%）须分开报告。</div>
+      </div>
+      <div>
+        <table class="tbl" style="font-size:19px">
+          <tr><th>子集</th><th class="num">记录数</th><th class="num">活跃类</th><th class="num">AUC</th></tr>
+          <tr><td>CPSC2018</td><td class="num">516</td><td class="num">6</td><td class="num">0.9730</td></tr>
+          <tr><td>CPSC2018-Extra</td><td class="num">131</td><td class="num">17</td><td class="num">0.7908</td></tr>
+          <tr><td>Georgia</td><td class="num">946</td><td class="num">23</td><td class="num">0.9081</td></tr>
+          <tr><td>PTB</td><td class="num">7</td><td class="num">2</td><td class="num">1.0000</td></tr>
+          <tr><td>PTB-XL</td><td class="num">2 152</td><td class="num">23</td><td class="num">0.9392</td></tr>
+          <tr><td>INCART</td><td class="num">2</td><td class="num">2</td><td class="num">0.5000</td></tr>
+          <tr><td>总体</td><td class="num">3 754</td><td class="num">27</td><td class="num hl">0.9456</td></tr>
+        </table>
+        <div class="footer-note">各源仅对活跃类平均，不可与总体直接比较；PTB/INCART 仅参考。</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>二 · 我做了什么</span><span>22 / 26</span></div>
+</section>
+
+<!-- ================= 23 · 质量 ================= -->
+<section class="slide" data-notes="质量保障做了五轮独立审查和四轮定向复检。严重问题从 28 降到 2，四轮复检新问题 14、9、12、0，累计修复 227 处。关键在于每轮缺陷都变成了可执行的检查项。">
+  <div class="inner">
+    <div class="eyebrow">二 · 我做了什么</div>
+    <h2 class="title">质量保障：五轮审查 + 四轮复检</h2>
+    <div class="rule"></div>
+    <div class="small" style="margin-bottom:4px">五轮独立审查 · 严重级问题数</div>
+    <div class="ladder">
+      <div class="lv">28</div><span class="arw">→</span>
+      <div class="lv">17</div><span class="arw">→</span>
+      <div class="lv">8</div><span class="arw">→</span>
+      <div class="lv">9</div><span class="arw">→</span>
+      <div class="lv g">2</div>
+    </div>
+    <div class="small" style="margin:6px 0 4px">四轮定向复检 · 新发现问题数</div>
+    <div class="ladder">
+      <div class="lv">14</div><span class="arw">→</span>
+      <div class="lv">9</div><span class="arw">→</span>
+      <div class="lv">12</div><span class="arw">→</span>
+      <div class="lv g">0</div>
+    </div>
+    <div class="chips" style="margin:10px 0 12px"><span class="chip dark">累计修复 227 处</span></div>
+    <ul class="bullets" style="font-size:20px">
+      <li>INCART 74 条预处理受损；54 条短记录因清零缺陷被修复。</li>
+      <li>阈值曾在测试集上误算，使 F1 虚高；类序错位曾让全部指标失效。</li>
+    </ul>
+  </div>
+  <div class="foot"><span>二 · 我做了什么</span><span>23 / 26</span></div>
+</section>
+
+<!-- ================= 24 · 创新与结论 ================= -->
+<section class="slide" data-notes="四点贡献：双层结构、三条硬约束、三组带对照的实验、全链路可复现。结论：0.9456 的 AUC，130 条上注入纠错 7/7、幻觉 1.21%，情境 570/570 白名单内、0 违例。">
+  <div class="inner">
+    <div class="eyebrow">二 · 我做了什么</div>
+    <h2 class="title">创新点与结论</h2>
+    <div class="rule"></div>
+    <div class="grid2" style="gap:14px">
+      <div class="card"><h3>① 双层结构</h3><p>发现与决策分开，情境只影响决策层。</p></div>
+      <div class="card"><h3>② 三条硬约束</h3><p>白名单 · 没测就不说 · 口径写清楚。</p></div>
+      <div class="card"><h3>③ 三组带对照的实验</h3><p>五维评测 · 三臂对照 · 情境基准。</p></div>
+      <div class="card"><h3>④ 全链路可复现</h3><p>数据、阈值、指标、图表均落到产物文件。</p></div>
+    </div>
+    <div class="callout">患者级测试集 AUC <b>0.9456</b>、Top-5 <b>97.66%</b> ｜ 130 条评测：注入纠错 <b>7/7</b>（对照 4.07%）、幻觉 <b>1.21%</b>、发现层 Top-5 <b>93.08%</b> ｜ 情境 <b>570/570</b> 白名单内、<b>0</b> 违例</div>
+  </div>
+  <div class="foot"><span>二 · 我做了什么</span><span>24 / 26</span></div>
+</section>
+
+<!-- ================= 25 · 局限与展望 ================= -->
+<section class="slide" data-notes="局限有四点：外部验证不足、评测规模有限、没有临床医生盲评、幻觉未归零（6 条全是电轴度数）。后续三条路：跨库有监督迁移、输出模式约束、临床医生参与。">
+  <div class="inner">
+    <div class="eyebrow">二 · 我做了什么</div>
+    <h2 class="title">局限与展望</h2>
+    <div class="rule"></div>
+    <div class="two-col">
+      <div class="card amber"><h3>局限</h3>
+        <ul class="bullets" style="font-size:20px;margin-top:6px">
+          <li>外部验证不足（MIMIC 仅零样本，n=500）</li>
+          <li>评测规模有限（130 条）</li>
+          <li>无临床医生盲评</li>
+          <li>幻觉未归零（6 条全部为电轴度数）</li>
+          <li>长尾类别稳定性不足</li>
+        </ul></div>
+      <div class="card teal"><h3>后续</h3>
+        <ul class="bullets" style="font-size:20px;margin-top:6px">
+          <li>跨库有监督迁移与鲁棒性曲线</li>
+          <li>把“未测量即声明”升级为输出模式约束</li>
+          <li>引入临床医生抽查与盲评</li>
+        </ul>
+        <div class="chips" style="margin-top:12px"><span class="chip">演示系统：四个页签</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>二 · 我做了什么</span><span>25 / 26</span></div>
+</section>
+
+<!-- ================= 26 · 结束 ================= -->
+<section class="slide dark" data-notes="结束。备用问题：为什么不用大模型直接看心电图？0.9456 比 0.850 高是不是网络更深？130 条够不够？">
+  <div class="divider-inner" style="margin:auto 90px">
+    <div class="eyebrow light">谢谢</div>
+    <h2 style="font-size:64px;margin:6px 0 18px">请老师批评指正</h2>
+    <div class="divider-points" style="margin-top:20px">
+      <li>为什么不用大模型直接看心电图？</li>
+      <li>0.9456 与 0.850 口径不同</li>
+      <li>130 条评测能说明什么？</li>
+    </div>
+  </div>
+  <div class="foot"><span>面向心电图分析的情境感知与自主交互学习 AI Agent</span><span>26 / 26</span></div>
+</section>
+
+</div></div>
+
+<div id="hint">← → 翻页 · F 全屏 · N 备注 · Home/End</div>
+<div class="hud"><button id="prev" title="上一页">‹</button><button id="next" title="下一页">›</button></div>
+<div id="notes"></div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var stage = document.getElementById('stage');
+  var notes = document.getElementById('notes');
+  var progress = document.getElementById('progress');
+  var idx = 0;
+
+  function fit(){
+    var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720) * 0.95;
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  function show(n, push){
+    idx = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function(el, k){ el.classList.toggle('active', k === idx); });
+    progress.style.width = ((idx + 1) / slides.length * 100) + '%';
+    notes.innerHTML = '<b>备注</b>' + (slides[idx].dataset.notes || '');
+    if (push !== false) history.replaceState(null, '', '#s' + (idx + 1));
+  }
+  window.addEventListener('resize', fit);
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'ArrowDown'){ e.preventDefault(); show(idx + 1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'ArrowUp'){ e.preventDefault(); show(idx - 1); }
+    else if (k === 'Home'){ e.preventDefault(); show(0); }
+    else if (k === 'End'){ e.preventDefault(); show(slides.length - 1); }
+    else if (k === 'f' || k === 'F'){
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    }
+    else if (k === 'n' || k === 'N'){ notes.classList.toggle('on'); }
+  });
+  document.getElementById('next').addEventListener('click', function(){ show(idx + 1); });
+  document.getElementById('prev').addEventListener('click', function(){ show(idx - 1); });
+  var m = location.hash.match(/^#s(\d+)$/);
+  show(m ? parseInt(m[1], 10) - 1 : 0, false);
+  fit();
+})();
+</script>
+</body>
+</html>
